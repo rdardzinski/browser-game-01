@@ -19,7 +19,16 @@ Następnie otwórz `http://localhost:8000`.
 
 - strzałki lub `WASD` - zmiana kierunku,
 - spacja - pauza lub wznowienie,
+- `R` lub przycisk `Restart` - restart gry,
 - na ekranach dotykowych - przyciski pod planszą.
 
 Za każdy zjedzony owoc gracz otrzymuje 10 punktów. Gra kończy się po uderzeniu
 w ścianę lub własny ogon.
+
+## Poziomy trudności
+
+- łatwy - `0,25×` normalnej prędkości,
+- średni - `0,5×` normalnej prędkości,
+- normalny - pełna prędkość `1×`.
+
+Dziesięć najlepszych wyników jest zachowywanych lokalnie w przeglądarce.

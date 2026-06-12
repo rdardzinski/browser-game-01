@@ -3,16 +3,29 @@
 const canvas = document.getElementById("game");
 const context = canvas.getContext("2d");
 const scoreElement = document.getElementById("score");
+const difficultyLabel = document.getElementById("difficultyLabel");
+const restartButton = document.getElementById("restartButton");
 const overlay = document.getElementById("overlay");
 const overlayKicker = document.getElementById("overlayKicker");
 const overlayTitle = document.getElementById("overlayTitle");
 const overlayText = document.getElementById("overlayText");
 const startButton = document.getElementById("startButton");
+const difficultyPicker = document.getElementById("difficultyPicker");
+const difficultyInputs = document.querySelectorAll("[name='difficulty']");
+const highScoresList = document.getElementById("highScoresList");
 const controlButtons = document.querySelectorAll("[data-direction]");
 
 const GRID_SIZE = 20;
 const CELL_SIZE = canvas.width / GRID_SIZE;
 const TICK_TIME = 115;
+const HIGH_SCORES_KEY = "snake-high-scores";
+const MAX_HIGH_SCORES = 10;
+
+const DIFFICULTIES = {
+  easy: { label: "Łatwy", speed: 0.25 },
+  medium: { label: "Średni", speed: 0.5 },
+  normal: { label: "Normalny", speed: 1 },
+};
 
 const DIRECTIONS = {
   up: { x: 0, y: -1 },
@@ -44,6 +57,8 @@ let score;
 let timerId = null;
 let gameState = "ready";
 let canChangeDirection;
+let difficulty = "normal";
+let highScores = loadHighScores();
 
 function resetGame() {
   snake = [
@@ -62,10 +77,23 @@ function resetGame() {
 
 function startGame() {
   window.clearInterval(timerId);
+  difficulty =
+    document.querySelector("[name='difficulty']:checked")?.value || "normal";
+  difficultyLabel.textContent = `${DIFFICULTIES[difficulty].label} · Punkty`;
+  restartGame();
+}
+
+function restartGame() {
+  window.clearInterval(timerId);
   resetGame();
   gameState = "running";
   overlay.hidden = true;
-  timerId = window.setInterval(gameLoop, TICK_TIME);
+  startTimer();
+}
+
+function startTimer() {
+  const tickTime = TICK_TIME / DIFFICULTIES[difficulty].speed;
+  timerId = window.setInterval(gameLoop, tickTime);
 }
 
 function gameLoop() {
@@ -155,17 +183,19 @@ function togglePause() {
       "Gra zatrzymana",
       "Naciśnij spację lub przycisk, aby wrócić do gry.",
       "Wznów",
+      false,
     );
   } else if (gameState === "paused") {
     gameState = "running";
     overlay.hidden = true;
-    timerId = window.setInterval(gameLoop, TICK_TIME);
+    startTimer();
   }
 }
 
 function endGame(won = false) {
   window.clearInterval(timerId);
   gameState = "over";
+  saveHighScore();
   showOverlay(
     won ? "Zwycięstwo" : "Koniec gry",
     won ? "Cała plansza jest Twoja!" : `Wynik: ${score}`,
@@ -176,12 +206,75 @@ function endGame(won = false) {
   );
 }
 
-function showOverlay(kicker, title, text, buttonLabel) {
+function showOverlay(kicker, title, text, buttonLabel, showDifficulty = true) {
   overlayKicker.textContent = kicker;
   overlayTitle.textContent = title;
   overlayText.textContent = text;
   startButton.textContent = buttonLabel;
+  difficultyPicker.hidden = !showDifficulty;
   overlay.hidden = false;
+}
+
+function loadHighScores() {
+  try {
+    const savedScores = JSON.parse(localStorage.getItem(HIGH_SCORES_KEY));
+
+    if (!Array.isArray(savedScores)) {
+      return [];
+    }
+
+    return savedScores
+      .filter(
+        (entry) =>
+          Number.isFinite(entry.score) &&
+          typeof entry.difficulty === "string" &&
+          DIFFICULTIES[entry.difficulty],
+      )
+      .sort((first, second) => second.score - first.score)
+      .slice(0, MAX_HIGH_SCORES);
+  } catch {
+    return [];
+  }
+}
+
+function saveHighScore() {
+  highScores.push({ score, difficulty });
+  highScores.sort((first, second) => second.score - first.score);
+  highScores = highScores.slice(0, MAX_HIGH_SCORES);
+
+  try {
+    localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(highScores));
+  } catch {
+    // The current session still shows results when storage is unavailable.
+  }
+
+  renderHighScores();
+}
+
+function renderHighScores() {
+  highScoresList.replaceChildren();
+
+  if (highScores.length === 0) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "empty-score";
+    emptyItem.textContent = "Brak zapisanych wyników";
+    highScoresList.append(emptyItem);
+    return;
+  }
+
+  highScores.forEach((entry) => {
+    const item = document.createElement("li");
+    const content = document.createElement("span");
+    const level = document.createElement("span");
+    const points = document.createElement("strong");
+
+    content.className = "score-entry";
+    level.textContent = DIFFICULTIES[entry.difficulty].label;
+    points.textContent = `${entry.score} pkt`;
+    content.append(level, points);
+    item.append(content);
+    highScoresList.append(item);
+  });
 }
 
 function draw() {
@@ -244,6 +337,9 @@ document.addEventListener("keydown", (event) => {
   } else if (event.code === "Space") {
     event.preventDefault();
     togglePause();
+  } else if (event.key === "r" || event.key === "R") {
+    event.preventDefault();
+    restartGame();
   } else if (event.key === "Enter" && gameState !== "running") {
     gameState === "paused" ? togglePause() : startGame();
   }
@@ -253,10 +349,22 @@ startButton.addEventListener("click", () => {
   gameState === "paused" ? togglePause() : startGame();
 });
 
+restartButton.addEventListener("click", () => {
+  restartGame();
+});
+
 controlButtons.forEach((button) => {
   button.addEventListener("pointerdown", () => {
     setDirection(button.dataset.direction);
   });
 });
+
+difficultyInputs.forEach((input) => {
+  input.addEventListener("change", () => {
+    difficultyLabel.textContent = `${DIFFICULTIES[input.value].label} · Punkty`;
+  });
+});
+
+renderHighScores();
 
 resetGame();

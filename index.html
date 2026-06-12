@@ -17,9 +17,14 @@
           <p class="eyebrow">Klasyczna gra</p>
           <h1>Snake</h1>
         </div>
-        <div class="score" aria-live="polite">
-          <span>Punkty</span>
-          <strong id="score">0</strong>
+        <div class="header-actions">
+          <div class="score" aria-live="polite">
+            <span id="difficultyLabel">Normalny · Punkty</span>
+            <strong id="score">0</strong>
+          </div>
+          <button id="restartButton" type="button" class="restart-button">
+            Restart
+          </button>
         </div>
       </header>
 
@@ -36,6 +41,26 @@
               Steruj strzałkami lub klawiszami WASD. Nie uderz w ścianę ani
               we własny ogon.
             </p>
+            <fieldset class="difficulty-picker" id="difficultyPicker">
+              <legend>Poziom trudności</legend>
+              <label>
+                <input type="radio" name="difficulty" value="easy" />
+                <span>Łatwy <small>0,25×</small></span>
+              </label>
+              <label>
+                <input type="radio" name="difficulty" value="medium" />
+                <span>Średni <small>0,5×</small></span>
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="difficulty"
+                  value="normal"
+                  checked
+                />
+                <span>Normalny <small>1×</small></span>
+              </label>
+            </fieldset>
             <button id="startButton" type="button">Rozpocznij grę</button>
           </div>
         </div>
@@ -72,6 +97,19 @@
         <span>Strzałki / WASD</span> sterowanie
         <span>Spacja</span> pauza
       </p>
+
+      <section class="high-scores" aria-labelledby="highScoresTitle">
+        <div class="high-scores-heading">
+          <div>
+            <p class="eyebrow">Najlepsze próby</p>
+            <h2 id="highScoresTitle">Lista wyników</h2>
+          </div>
+          <span>Top 10</span>
+        </div>
+        <ol id="highScoresList">
+          <li class="empty-score">Brak zapisanych wyników</li>
+        </ol>
+      </section>
     </main>
 
     <script src="game.js"></script>
