@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Prosta gra Snake działająca lokalnie w przeglądarce."
+    />
+    <title>Snake</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">Klasyczna gra</p>
+          <h1>Snake</h1>
+        </div>
+        <div class="score" aria-live="polite">
+          <span>Punkty</span>
+          <strong id="score">0</strong>
+        </div>
+      </header>
+
+      <section class="board-wrap" aria-label="Plansza gry Snake">
+        <canvas id="game" width="400" height="400">
+          Twoja przeglądarka nie obsługuje elementu canvas wymaganego przez grę.
+        </canvas>
+
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <p class="overlay-kicker" id="overlayKicker">Gotowy?</p>
+            <h2 id="overlayTitle">Zjedz jak najwięcej</h2>
+            <p id="overlayText">
+              Steruj strzałkami lub klawiszami WASD. Nie uderz w ścianę ani
+              we własny ogon.
+            </p>
+            <button id="startButton" type="button">Rozpocznij grę</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="controls" aria-label="Sterowanie dotykowe">
+        <button class="control control-up" data-direction="up" aria-label="Góra">
+          ↑
+        </button>
+        <button
+          class="control control-left"
+          data-direction="left"
+          aria-label="Lewo"
+        >
+          ←
+        </button>
+        <button
+          class="control control-down"
+          data-direction="down"
+          aria-label="Dół"
+        >
+          ↓
+        </button>
+        <button
+          class="control control-right"
+          data-direction="right"
+          aria-label="Prawo"
+        >
+          →
+        </button>
+      </div>
+
+      <p class="hint">
+        <span>Strzałki / WASD</span> sterowanie
+        <span>Spacja</span> pauza
+      </p>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
