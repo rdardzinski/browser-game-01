@@ -6,9 +6,12 @@ const scoreElement = document.getElementById("score");
 const difficultyLabel = document.getElementById("difficultyLabel");
 const restartButton = document.getElementById("restartButton");
 const overlay = document.getElementById("overlay");
+const overlayBadge = document.getElementById("overlayBadge");
 const overlayKicker = document.getElementById("overlayKicker");
 const overlayTitle = document.getElementById("overlayTitle");
 const overlayText = document.getElementById("overlayText");
+const overlaySummary = document.getElementById("overlaySummary");
+const startSteps = document.querySelector(".start-steps");
 const startButton = document.getElementById("startButton");
 const difficultyPicker = document.getElementById("difficultyPicker");
 const difficultyInputs = document.querySelectorAll("[name='difficulty']");
@@ -18,6 +21,7 @@ const controlButtons = document.querySelectorAll("[data-direction]");
 const GRID_SIZE = 20;
 const CELL_SIZE = canvas.width / GRID_SIZE;
 const TICK_TIME = 115;
+const SWIPE_THRESHOLD = 24;
 const HIGH_SCORES_KEY = "snake-high-scores";
 const MAX_HIGH_SCORES = 10;
 
@@ -59,6 +63,7 @@ let gameState = "ready";
 let canChangeDirection;
 let difficulty = "normal";
 let highScores = loadHighScores();
+let swipeStart = null;
 
 function resetGame() {
   snake = [
@@ -87,8 +92,21 @@ function restartGame() {
   window.clearInterval(timerId);
   resetGame();
   gameState = "running";
+  overlay.dataset.state = "hidden";
   overlay.hidden = true;
   startTimer();
+}
+
+function showStartScreen() {
+  gameState = "ready";
+  overlay.dataset.state = "start";
+  resetGame();
+  showOverlay(
+    "Gotowy?",
+    "Zacznij od razu",
+    "Zjedz jak najwięcej owoców, rośnij i nie daj się zamknąć w rogach planszy.",
+    "Rozpocznij grę",
+  );
 }
 
 function startTimer() {
@@ -178,6 +196,7 @@ function togglePause() {
   if (gameState === "running") {
     window.clearInterval(timerId);
     gameState = "paused";
+    overlay.dataset.state = "pause";
     showOverlay(
       "Pauza",
       "Gra zatrzymana",
@@ -195,6 +214,7 @@ function togglePause() {
 function endGame(won = false) {
   window.clearInterval(timerId);
   gameState = "over";
+  overlay.dataset.state = "gameover";
   saveHighScore();
   showOverlay(
     won ? "Zwycięstwo" : "Koniec gry",
@@ -211,7 +231,25 @@ function showOverlay(kicker, title, text, buttonLabel, showDifficulty = true) {
   overlayTitle.textContent = title;
   overlayText.textContent = text;
   startButton.textContent = buttonLabel;
-  difficultyPicker.hidden = !showDifficulty;
+  const state = overlay.dataset.state;
+  const isStart = state === "start";
+  const isGameOver = state === "gameover";
+  const badgeLabel =
+    state === "gameover"
+      ? "Koniec gry"
+      : state === "pause"
+        ? "Pauza"
+        : "Ekran startowy";
+
+  overlay.classList.toggle("is-start", isStart);
+  overlay.classList.toggle("is-gameover", isGameOver);
+  overlayBadge.textContent = badgeLabel;
+  startSteps.hidden = !isStart;
+  overlaySummary.hidden = !isGameOver;
+  overlaySummary.textContent = isGameOver
+    ? `Twój wynik: ${score} pkt. Najlepsze próby zapisują się lokalnie.`
+    : "";
+  difficultyPicker.hidden = !showDifficulty || !isStart;
   overlay.hidden = false;
 }
 
@@ -330,6 +368,27 @@ function drawCell(cell, color, radius) {
   context.fill();
 }
 
+function handleSwipeEnd(event) {
+  if (!swipeStart || swipeStart.pointerId !== event.pointerId) {
+    return;
+  }
+
+  const deltaX = event.clientX - swipeStart.x;
+  const deltaY = event.clientY - swipeStart.y;
+  swipeStart = null;
+
+  if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < SWIPE_THRESHOLD) {
+    return;
+  }
+
+  if (Math.abs(deltaX) > Math.abs(deltaY)) {
+    setDirection(deltaX > 0 ? "right" : "left");
+    return;
+  }
+
+  setDirection(deltaY > 0 ? "down" : "up");
+}
+
 document.addEventListener("keydown", (event) => {
   if (KEY_DIRECTIONS[event.key]) {
     event.preventDefault();
@@ -339,7 +398,7 @@ document.addEventListener("keydown", (event) => {
     togglePause();
   } else if (event.key === "r" || event.key === "R") {
     event.preventDefault();
-    restartGame();
+    startGame();
   } else if (event.key === "Enter" && gameState !== "running") {
     gameState === "paused" ? togglePause() : startGame();
   }
@@ -350,13 +409,35 @@ startButton.addEventListener("click", () => {
 });
 
 restartButton.addEventListener("click", () => {
-  restartGame();
+  startGame();
 });
 
 controlButtons.forEach((button) => {
   button.addEventListener("pointerdown", () => {
     setDirection(button.dataset.direction);
   });
+});
+
+canvas.addEventListener("pointerdown", (event) => {
+  if (gameState !== "running" || event.pointerType === "mouse") {
+    return;
+  }
+
+  swipeStart = {
+    x: event.clientX,
+    y: event.clientY,
+    pointerId: event.pointerId,
+  };
+
+  canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener("pointerup", handleSwipeEnd);
+canvas.addEventListener("pointercancel", () => {
+  swipeStart = null;
+});
+canvas.addEventListener("lostpointercapture", () => {
+  swipeStart = null;
 });
 
 difficultyInputs.forEach((input) => {
@@ -367,4 +448,4 @@ difficultyInputs.forEach((input) => {
 
 renderHighScores();
 
-resetGame();
+showStartScreen();

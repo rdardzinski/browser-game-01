@@ -21,6 +21,7 @@ body {
   display: grid;
   place-items: center;
   padding: 24px;
+  overscroll-behavior: none;
   background:
     radial-gradient(circle at 20% 10%, rgba(124, 242, 156, 0.09), transparent 30%),
     var(--background);
@@ -31,6 +32,7 @@ body {
 
 button {
   font: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .game-shell {
@@ -127,6 +129,8 @@ canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
 }
 
 .overlay {
@@ -140,13 +144,51 @@ canvas {
   backdrop-filter: blur(5px);
 }
 
+.overlay[data-state="start"] {
+  background:
+    radial-gradient(circle at top, rgba(124, 242, 156, 0.14), transparent 42%),
+    rgba(7, 12, 10, 0.72);
+}
+
+.overlay[data-state="start"] .overlay-card {
+  transform: translateY(-2px);
+}
+
+.overlay[data-state="gameover"] {
+  background:
+    radial-gradient(circle at top, rgba(255, 107, 107, 0.16), transparent 42%),
+    rgba(7, 12, 10, 0.78);
+}
+
+.overlay[data-state="gameover"] .overlay-card {
+  transform: translateY(1px);
+}
+
 .overlay[hidden] {
   display: none;
 }
 
 .overlay-card {
   width: min(100%, 350px);
+  max-height: calc(100svh - 56px);
+  overflow: auto;
   text-align: center;
+}
+
+.overlay-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 10px;
+  padding: 5px 10px;
+  border: 1px solid rgba(124, 242, 156, 0.25);
+  border-radius: 999px;
+  background: rgba(124, 242, 156, 0.08);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .overlay-kicker {
@@ -168,6 +210,61 @@ canvas {
   margin: 12px 0 18px;
   color: #c3d0cb;
   line-height: 1.55;
+}
+
+.overlay-summary {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 107, 107, 0.22);
+  border-radius: 14px;
+  background: rgba(255, 107, 107, 0.08);
+  color: #ffd6d6;
+  font-weight: 700;
+}
+
+.overlay[data-state="gameover"] .overlay-badge {
+  border-color: rgba(255, 107, 107, 0.28);
+  background: rgba(255, 107, 107, 0.1);
+  color: #ff8f8f;
+}
+
+.overlay[data-state="gameover"] .overlay-kicker {
+  color: #ff8f8f;
+}
+
+.start-steps {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.start-steps div {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 11px 12px;
+  border: 1px solid #2a3c36;
+  border-radius: 14px;
+  background: rgba(19, 29, 26, 0.88);
+}
+
+.start-steps strong {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--accent-dark);
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.start-steps span {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.35;
 }
 
 .difficulty-picker {
@@ -249,6 +346,10 @@ canvas {
   transform: translateY(-1px);
 }
 
+#startButton:active {
+  transform: translateY(1px);
+}
+
 #startButton:focus-visible,
 .control:focus-visible {
   outline: 3px solid white;
@@ -264,6 +365,7 @@ canvas {
   justify-content: center;
   gap: 7px;
   margin-top: 18px;
+  touch-action: none;
 }
 
 .control {
@@ -417,7 +519,26 @@ canvas {
     font-size: 0.85rem;
   }
 
+  .start-steps {
+    margin-bottom: 12px;
+  }
+
+  .start-steps div {
+    padding: 9px 10px;
+  }
+
   .difficulty-picker {
     margin-bottom: 12px;
+  }
+
+  .controls {
+    grid-template-columns: repeat(3, 64px);
+    gap: 8px;
+  }
+
+  .control {
+    width: 64px;
+    height: 50px;
+    font-size: 1.35rem;
   }
 }

@@ -2,7 +2,10 @@
 <html lang="pl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <meta
       name="description"
       content="Prosta gra Snake działająca lokalnie w przeglądarce."
@@ -23,7 +26,7 @@
             <strong id="score">0</strong>
           </div>
           <button id="restartButton" type="button" class="restart-button">
-            Restart
+            Nowa gra
           </button>
         </div>
       </header>
@@ -35,12 +38,29 @@
 
         <div class="overlay" id="overlay">
           <div class="overlay-card">
+            <p class="overlay-badge" id="overlayBadge">Ekran startowy</p>
             <p class="overlay-kicker" id="overlayKicker">Gotowy?</p>
             <h2 id="overlayTitle">Zjedz jak najwięcej</h2>
             <p id="overlayText">
               Steruj strzałkami lub klawiszami WASD. Nie uderz w ścianę ani
-              we własny ogon.
+              we własny ogon. Na telefonie użyj przycisków albo przesuń palcem
+              po planszy.
             </p>
+            <p class="overlay-summary" id="overlaySummary" hidden></p>
+            <div class="start-steps" aria-label="Jak grać">
+              <div>
+                <strong>1</strong>
+                <span>Wybierz poziom trudności</span>
+              </div>
+              <div>
+                <strong>2</strong>
+                <span>Zjadaj owoce i rośnij</span>
+              </div>
+              <div>
+                <strong>3</strong>
+                <span>Unikaj ścian i własnego ogona</span>
+              </div>
+            </div>
             <fieldset class="difficulty-picker" id="difficultyPicker">
               <legend>Poziom trudności</legend>
               <label>
@@ -95,6 +115,7 @@
 
       <p class="hint">
         <span>Strzałki / WASD</span> sterowanie
+        <span>Przesuń palcem</span> na telefonie
         <span>Spacja</span> pauza
       </p>
 
