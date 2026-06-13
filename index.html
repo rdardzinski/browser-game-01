@@ -14,122 +14,138 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main class="game-shell">
-      <header class="game-header">
-        <div>
-          <p class="eyebrow">Klasyczna gra</p>
-          <h1>Snake</h1>
-        </div>
-        <div class="header-actions">
+    <main class="app-shell">
+      <section class="screen screen--game" data-screen="game">
+        <div class="top-bar">
           <div class="score" aria-live="polite">
             <span id="difficultyLabel">Normalny · Punkty</span>
             <strong id="score">0</strong>
           </div>
-          <button id="restartButton" type="button" class="restart-button">
-            Nowa gra
-          </button>
+          <div class="screen-actions">
+            <button id="scoresButton" type="button" class="secondary-button">
+              Wyniki
+            </button>
+            <button id="restartButton" type="button" class="restart-button">
+              Nowa gra
+            </button>
+          </div>
         </div>
-      </header>
 
-      <section class="board-wrap" aria-label="Plansza gry Snake">
-        <canvas id="game" width="400" height="400">
-          Twoja przeglądarka nie obsługuje elementu canvas wymaganego przez grę.
-        </canvas>
+        <div class="board-stage">
+          <section class="board-wrap" aria-label="Plansza gry Snake">
+            <canvas id="game">
+              Twoja przeglądarka nie obsługuje elementu canvas wymaganego przez
+              grę.
+            </canvas>
 
-        <div class="overlay" id="overlay">
-          <div class="overlay-card">
-            <p class="overlay-badge" id="overlayBadge">Ekran startowy</p>
-            <p class="overlay-kicker" id="overlayKicker">Gotowy?</p>
-            <h2 id="overlayTitle">Zjedz jak najwięcej</h2>
-            <p id="overlayText">
-              Steruj strzałkami lub klawiszami WASD. Nie uderz w ścianę ani
-              we własny ogon. Na telefonie użyj przycisków albo przesuń palcem
-              po planszy.
-            </p>
-            <p class="overlay-summary" id="overlaySummary" hidden></p>
-            <div class="start-steps" aria-label="Jak grać">
-              <div>
-                <strong>1</strong>
-                <span>Wybierz poziom trudności</span>
-              </div>
-              <div>
-                <strong>2</strong>
-                <span>Zjadaj owoce i rośnij</span>
-              </div>
-              <div>
-                <strong>3</strong>
-                <span>Unikaj ścian i własnego ogona</span>
+            <div class="overlay" id="overlay">
+              <div class="overlay-card">
+                <p class="overlay-badge" id="overlayBadge">Ekran startowy</p>
+                <p class="overlay-kicker" id="overlayKicker">Gotowy?</p>
+                <h2 id="overlayTitle">Zjedz jak najwięcej</h2>
+                <p id="overlayText">
+                  Steruj strzałkami lub klawiszami WASD. Nie uderz w ścianę ani
+                  we własny ogon. Na telefonie użyj przycisków albo przesuń
+                  palcem po planszy.
+                </p>
+                <p class="overlay-summary" id="overlaySummary" hidden></p>
+                <div class="start-steps" aria-label="Jak grać">
+                  <div>
+                    <strong>1</strong>
+                    <span>Wybierz poziom trudności</span>
+                  </div>
+                  <div>
+                    <strong>2</strong>
+                    <span>Zjadaj owoce i rośnij</span>
+                  </div>
+                  <div>
+                    <strong>3</strong>
+                    <span>Unikaj ścian i własnego ogona</span>
+                  </div>
+                </div>
+                <fieldset class="difficulty-picker" id="difficultyPicker">
+                  <legend>Poziom trudności</legend>
+                  <label>
+                    <input type="radio" name="difficulty" value="easy" />
+                    <span>Łatwy <small>0,25×</small></span>
+                  </label>
+                  <label>
+                    <input type="radio" name="difficulty" value="medium" />
+                    <span>Średni <small>0,5×</small></span>
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="difficulty"
+                      value="normal"
+                      checked
+                    />
+                    <span>Normalny <small>1×</small></span>
+                  </label>
+                </fieldset>
+                <button id="startButton" type="button">Rozpocznij grę</button>
               </div>
             </div>
-            <fieldset class="difficulty-picker" id="difficultyPicker">
-              <legend>Poziom trudności</legend>
-              <label>
-                <input type="radio" name="difficulty" value="easy" />
-                <span>Łatwy <small>0,25×</small></span>
-              </label>
-              <label>
-                <input type="radio" name="difficulty" value="medium" />
-                <span>Średni <small>0,5×</small></span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="difficulty"
-                  value="normal"
-                  checked
-                />
-                <span>Normalny <small>1×</small></span>
-              </label>
-            </fieldset>
-            <button id="startButton" type="button">Rozpocznij grę</button>
-          </div>
+          </section>
         </div>
+
+        <div class="controls" aria-label="Sterowanie dotykowe">
+          <button
+            class="control control-up"
+            data-direction="up"
+            aria-label="Góra"
+          >
+            ↑
+          </button>
+          <button
+            class="control control-left"
+            data-direction="left"
+            aria-label="Lewo"
+          >
+            ←
+          </button>
+          <button
+            class="control control-down"
+            data-direction="down"
+            aria-label="Dół"
+          >
+            ↓
+          </button>
+          <button
+            class="control control-right"
+            data-direction="right"
+            aria-label="Prawo"
+          >
+            →
+          </button>
+        </div>
+
+        <p class="hint">
+          <span>Strzałki / WASD</span> sterowanie
+          <span>Przesuń palcem</span> na telefonie
+          <span>Spacja</span> pauza
+        </p>
       </section>
 
-      <div class="controls" aria-label="Sterowanie dotykowe">
-        <button class="control control-up" data-direction="up" aria-label="Góra">
-          ↑
-        </button>
-        <button
-          class="control control-left"
-          data-direction="left"
-          aria-label="Lewo"
-        >
-          ←
-        </button>
-        <button
-          class="control control-down"
-          data-direction="down"
-          aria-label="Dół"
-        >
-          ↓
-        </button>
-        <button
-          class="control control-right"
-          data-direction="right"
-          aria-label="Prawo"
-        >
-          →
-        </button>
-      </div>
-
-      <p class="hint">
-        <span>Strzałki / WASD</span> sterowanie
-        <span>Przesuń palcem</span> na telefonie
-        <span>Spacja</span> pauza
-      </p>
-
-      <section class="high-scores" aria-labelledby="highScoresTitle">
-        <div class="high-scores-heading">
+      <section class="screen screen--scores" data-screen="scores" hidden>
+        <div class="screen-top">
           <div>
             <p class="eyebrow">Najlepsze próby</p>
-            <h2 id="highScoresTitle">Lista wyników</h2>
+            <h1 id="highScoresTitle">Lista wyników</h1>
           </div>
-          <span>Top 10</span>
+          <button id="backToGameButton" type="button" class="restart-button">
+            Wróć do gry
+          </button>
         </div>
-        <ol id="highScoresList">
-          <li class="empty-score">Brak zapisanych wyników</li>
-        </ol>
+
+        <section class="high-scores" aria-labelledby="highScoresTitle">
+          <div class="high-scores-heading">
+            <span>Top 10 zapisuje się lokalnie w przeglądarce</span>
+          </div>
+          <ol id="highScoresList">
+            <li class="empty-score">Brak zapisanych wyników</li>
+          </ol>
+        </section>
       </section>
     </main>
 

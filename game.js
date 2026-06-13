@@ -5,6 +5,12 @@ const context = canvas.getContext("2d");
 const scoreElement = document.getElementById("score");
 const difficultyLabel = document.getElementById("difficultyLabel");
 const restartButton = document.getElementById("restartButton");
+const scoresButton = document.getElementById("scoresButton");
+const backToGameButton = document.getElementById("backToGameButton");
+const gameScreen = document.querySelector("[data-screen='game']");
+const scoresScreen = document.querySelector("[data-screen='scores']");
+const boardStage = document.querySelector(".board-stage");
+const boardWrap = document.querySelector(".board-wrap");
 const overlay = document.getElementById("overlay");
 const overlayBadge = document.getElementById("overlayBadge");
 const overlayKicker = document.getElementById("overlayKicker");
@@ -19,7 +25,6 @@ const highScoresList = document.getElementById("highScoresList");
 const controlButtons = document.querySelectorAll("[data-direction]");
 
 const GRID_SIZE = 20;
-const CELL_SIZE = canvas.width / GRID_SIZE;
 const TICK_TIME = 115;
 const SWIPE_THRESHOLD = 24;
 const HIGH_SCORES_KEY = "snake-high-scores";
@@ -64,6 +69,10 @@ let canChangeDirection;
 let difficulty = "normal";
 let highScores = loadHighScores();
 let swipeStart = null;
+let cellSize = 20;
+let boardSize = 400;
+let pausedByScreen = false;
+let activeScreen = "game";
 
 function resetGame() {
   snake = [
@@ -85,6 +94,8 @@ function startGame() {
   difficulty =
     document.querySelector("[name='difficulty']:checked")?.value || "normal";
   difficultyLabel.textContent = `${DIFFICULTIES[difficulty].label} · Punkty`;
+  pausedByScreen = false;
+  showGameScreen();
   restartGame();
 }
 
@@ -98,9 +109,12 @@ function restartGame() {
 }
 
 function showStartScreen() {
+  pausedByScreen = false;
+  setActiveScreen("game");
+  resizeBoard();
   gameState = "ready";
-  overlay.dataset.state = "start";
   resetGame();
+  overlay.dataset.state = "start";
   showOverlay(
     "Gotowy?",
     "Zacznij od razu",
@@ -112,6 +126,66 @@ function showStartScreen() {
 function startTimer() {
   const tickTime = TICK_TIME / DIFFICULTIES[difficulty].speed;
   timerId = window.setInterval(gameLoop, tickTime);
+}
+
+function setActiveScreen(screenName) {
+  activeScreen = screenName;
+  gameScreen.hidden = screenName !== "game";
+  scoresScreen.hidden = screenName !== "scores";
+}
+
+function showGameScreen() {
+  setActiveScreen("game");
+  resizeBoard();
+
+  if (pausedByScreen && gameState === "screen-paused") {
+    pausedByScreen = false;
+    gameState = "running";
+    startTimer();
+  }
+
+  overlay.hidden = gameState === "running" || gameState === "screen-paused";
+}
+
+function showScoresScreen() {
+  if (gameState === "running") {
+    window.clearInterval(timerId);
+    gameState = "screen-paused";
+    pausedByScreen = true;
+  } else {
+    pausedByScreen = false;
+  }
+
+  overlay.hidden = true;
+  setActiveScreen("scores");
+  renderHighScores();
+}
+
+function resizeBoard() {
+  if (activeScreen !== "game") {
+    return;
+  }
+
+  const availableWidth = Math.floor(boardStage.clientWidth);
+  const availableHeight = Math.floor(boardStage.clientHeight);
+  const outerSize = Math.floor(Math.min(availableWidth, availableHeight));
+  if (outerSize <= 2) {
+    return;
+  }
+
+  const nextSize = outerSize - 2;
+
+  if (nextSize === boardSize) {
+    return;
+  }
+
+  boardSize = nextSize;
+  cellSize = boardSize / GRID_SIZE;
+  boardWrap.style.width = `${outerSize}px`;
+  boardWrap.style.height = `${outerSize}px`;
+  canvas.width = boardSize;
+  canvas.height = boardSize;
+  draw();
 }
 
 function gameLoop() {
@@ -325,8 +399,8 @@ function draw() {
     context.fillStyle = "rgba(255, 255, 255, 0.5)";
     context.beginPath();
     context.arc(
-      food.x * CELL_SIZE + 7,
-      food.y * CELL_SIZE + 7,
+      food.x * cellSize + 7,
+      food.y * cellSize + 7,
       2,
       0,
       Math.PI * 2,
@@ -344,7 +418,7 @@ function drawGrid() {
   context.lineWidth = 1;
 
   for (let i = 1; i < GRID_SIZE; i += 1) {
-    const position = i * CELL_SIZE + 0.5;
+    const position = i * cellSize + 0.5;
     context.beginPath();
     context.moveTo(position, 0);
     context.lineTo(position, canvas.height);
@@ -358,9 +432,9 @@ function drawGrid() {
 
 function drawCell(cell, color, radius) {
   const padding = 2;
-  const x = cell.x * CELL_SIZE + padding;
-  const y = cell.y * CELL_SIZE + padding;
-  const size = CELL_SIZE - padding * 2;
+  const x = cell.x * cellSize + padding;
+  const y = cell.y * cellSize + padding;
+  const size = cellSize - padding * 2;
 
   context.fillStyle = color;
   context.beginPath();
@@ -390,6 +464,14 @@ function handleSwipeEnd(event) {
 }
 
 document.addEventListener("keydown", (event) => {
+  if (activeScreen !== "game") {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      showGameScreen();
+    }
+    return;
+  }
+
   if (KEY_DIRECTIONS[event.key]) {
     event.preventDefault();
     setDirection(KEY_DIRECTIONS[event.key]);
@@ -410,6 +492,14 @@ startButton.addEventListener("click", () => {
 
 restartButton.addEventListener("click", () => {
   startGame();
+});
+
+scoresButton.addEventListener("click", () => {
+  showScoresScreen();
+});
+
+backToGameButton.addEventListener("click", () => {
+  showGameScreen();
 });
 
 controlButtons.forEach((button) => {
@@ -445,6 +535,13 @@ difficultyInputs.forEach((input) => {
     difficultyLabel.textContent = `${DIFFICULTIES[input.value].label} · Punkty`;
   });
 });
+
+const resizeObserver = new ResizeObserver(() => {
+  resizeBoard();
+});
+
+resizeObserver.observe(boardStage);
+window.addEventListener("resize", resizeBoard);
 
 renderHighScores();
 

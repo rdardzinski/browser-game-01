@@ -2,6 +2,9 @@
 
 Prosta gra przeglądarkowa napisana w HTML, CSS i czystym JavaScript.
 
+Układ gry jest pełnoekranowy, bez pionowego przewijania. Plansza dopasowuje
+się do dostępnej przestrzeni, a lista wyników jest dostępna na osobnym ekranie.
+
 ## Uruchomienie
 
 Otwórz plik `index.html` w dowolnej nowoczesnej przeglądarce. Gra nie wymaga
