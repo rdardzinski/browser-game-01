@@ -35,3 +35,11 @@ w ścianę lub własny ogon.
 - normalny - pełna prędkość `1×`.
 
 Dziesięć najlepszych wyników jest zachowywanych lokalnie w przeglądarce.
+
+## Testy
+
+Uruchom zestaw kontraktów UI:
+
+```bash
+python3 -m unittest discover -s tests -p "test_*.py"
+```

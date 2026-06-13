@@ -218,14 +218,30 @@ canvas {
     rgba(7, 12, 10, 0.8);
 }
 
+.overlay[data-state="victory"] {
+  background:
+    radial-gradient(circle at top, rgba(124, 242, 156, 0.16), transparent 42%),
+    rgba(7, 12, 10, 0.8);
+}
+
 .overlay[data-state="gameover"] .overlay-badge {
   border-color: rgba(255, 107, 107, 0.28);
   background: rgba(255, 107, 107, 0.1);
   color: #ff8f8f;
 }
 
+.overlay[data-state="victory"] .overlay-badge {
+  border-color: rgba(124, 242, 156, 0.28);
+  background: rgba(124, 242, 156, 0.1);
+  color: #a8ffc0;
+}
+
 .overlay[data-state="gameover"] .overlay-kicker {
   color: #ff8f8f;
+}
+
+.overlay[data-state="victory"] .overlay-kicker {
+  color: #a8ffc0;
 }
 
 .overlay[data-state="pause"] {
@@ -240,6 +256,9 @@ canvas {
 
 .overlay-card {
   width: min(100%, 360px);
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding-right: 4px;
   text-align: center;
 }
 

@@ -288,11 +288,11 @@ function togglePause() {
 function endGame(won = false) {
   window.clearInterval(timerId);
   gameState = "over";
-  overlay.dataset.state = "gameover";
+  overlay.dataset.state = won ? "victory" : "gameover";
   saveHighScore();
   showOverlay(
-    won ? "Zwycięstwo" : "Koniec gry",
-    won ? "Cała plansza jest Twoja!" : `Wynik: ${score}`,
+    won ? "Wygrana" : "Przegrałeś",
+    won ? "Cała plansza jest Twoja!" : `Twój wynik: ${score}`,
     won
       ? "Nie ma już wolnego pola. To idealna rozgrywka."
       : "Spróbuj ponownie i pobij swój wynik.",
@@ -307,10 +307,12 @@ function showOverlay(kicker, title, text, buttonLabel, showDifficulty = true) {
   startButton.textContent = buttonLabel;
   const state = overlay.dataset.state;
   const isStart = state === "start";
-  const isGameOver = state === "gameover";
+  const isGameOver = state === "gameover" || state === "victory";
   const badgeLabel =
-    state === "gameover"
-      ? "Koniec gry"
+    state === "victory"
+      ? "Wygrana"
+      : state === "gameover"
+        ? "Koniec gry"
       : state === "pause"
         ? "Pauza"
         : "Ekran startowy";
@@ -321,7 +323,9 @@ function showOverlay(kicker, title, text, buttonLabel, showDifficulty = true) {
   startSteps.hidden = !isStart;
   overlaySummary.hidden = !isGameOver;
   overlaySummary.textContent = isGameOver
-    ? `Twój wynik: ${score} pkt. Najlepsze próby zapisują się lokalnie.`
+    ? state === "victory"
+      ? `Cała plansza jest Twoja. Wynik: ${score} pkt.`
+      : `Twój wynik: ${score} pkt. Najlepsze próby zapisują się lokalnie.`
     : "";
   difficultyPicker.hidden = !showDifficulty || !isStart;
   overlay.hidden = false;
